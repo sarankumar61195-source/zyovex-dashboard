@@ -3,7 +3,7 @@
 name: Build Zyovex Dashboard app
 on:
   push:
-    branches: [main]
+    branches: [main, 'try/**']
     paths-ignore: ['status.json', 'README.md', 'UPDATING.md']
   workflow_dispatch:
 permissions:
@@ -18,13 +18,16 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
-      - name: Put the current status inside the app, for the very first open with no internet
-        run: cp status.json www/status.json
+      - name: Put the current status and the build number inside the app
+        run: |
+          cp status.json www/status.json
+          echo '{"build": ${{ github.run_number }}}' > www/build.json
       - name: Make the Android project
         run: |
           [ -d android ] || npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#062a24' --iconBackgroundColorDark '#062a24' --splashBackgroundColor '#062a24' --splashBackgroundColorDark '#062a24'
           npx cap sync android
+          node scripts/patch-android.mjs ${{ github.run_number }}
       - name: Use the same signing key every time, so new builds install over old ones
         env: { SIGNING_KEY: '${{ secrets.ANDROID_TEST_KEYSTORE_B64 }}' }
         run: |
@@ -34,10 +37,16 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk Zyovex-Dashboard.apk
-      - uses: softprops/action-gh-release@v2
+      - name: Keep the APK of a test branch (no release)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with: { name: Zyovex-Dashboard-test, path: Zyovex-Dashboard.apk }
+      - name: Release (main only)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Zyovex Dashboard build ${{ github.run_number }}
           make_latest: true
-          body: "Open this page on your Android phone, download Zyovex-Dashboard.apk and open it to install."
+          body: "Open the Zyovex Dashboard app and tap Update, or download Zyovex-Dashboard.apk on your phone and open it."
           files: Zyovex-Dashboard.apk

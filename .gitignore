@@ -4,3 +4,4 @@ www/status.json
 *.keystore
 *.jks
 *.log
+www/build.json

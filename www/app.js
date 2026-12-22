@@ -192,32 +192,51 @@ addEventListener("touchend", () => {
 document.addEventListener("visibilitychange", () => {
  if (document.visibilityState !== "visible") return;
  const last = +localStorage.getItem(CHECK_KEY) || 0;
- if (Date.now() - last > 60000) refresh(false);
+ if (Date.now() - last > 60000) {refresh(false); checkUpdate()}
 });
 
 // Status bar colour on Android
 try {const SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar; if (SB) {SB.setBackgroundColor({color:"#062a24"}).catch(() => {}); SB.setStyle({style:"DARK"}).catch(() => {})}} catch (e) {}
 
 
-// Intro slot. Turn on when the Zyovex logo animation is ready: put the file in www/intro/ and set enabled and src.
-// Plays once at start, then fades into the dashboard. No logo is used until Charan approves one.
-const INTRO = {enabled: false, src: "intro/zyovex-intro.mp4", maxMs: 4000};
-function playIntro() {
- const box = $("intro");
- if (!INTRO.enabled || !box) return;
- box.classList.add("on");
- const done = () => {box.classList.add("out"); setTimeout(() => box.remove(), 450)};
- if (/\.(mp4|webm)$/i.test(INTRO.src)) {
-  const v = document.createElement("video");
-  Object.assign(v, {src: INTRO.src, muted: true, autoplay: true, playsInline: true});
-  v.addEventListener("ended", done); v.addEventListener("error", done);
-  box.appendChild(v);
- } else {
-  const i = document.createElement("img"); i.src = INTRO.src; i.alt = ""; i.onerror = done; box.appendChild(i);
- }
- setTimeout(done, INTRO.maxMs);
+// In-app update: compare this build with the newest release on GitHub; if newer, offer Update.
+const RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
+const APK_PREFIX = `https://github.com/${REPO}/releases/download/`;
+let myBuild = 0, newApk = "", updBusy = false;
+const Updater = (() => {try {return window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor.registerPlugin("ApkUpdater") : null} catch (e) {return null}})();
+async function checkUpdate() {
+ if (!Updater || updBusy) return;
+ try {
+  if (!myBuild) {const b = await (await fetch("build.json", {cache:"no-store"})).json(); myBuild = +b.build || 0}
+  const r = await fetch(RELEASE_API, {cache:"no-store", headers:{Accept:"application/vnd.github+json"}});
+  if (!r.ok) return;
+  const rel = await r.json(), n = +String(rel.tag_name || "").replace(/^build-/, "");
+  const a = (rel.assets || []).find(x => x.name === "Zyovex-Dashboard.apk");
+  if (!n || !a || !String(a.browser_download_url).startsWith(APK_PREFIX) || n <= myBuild) return;
+  newApk = a.browser_download_url;
+  $("updTxt").firstChild.textContent = `Version ${n} is ready (you have ${myBuild}).`;
+  $("updSub").textContent = "Tap Update to install it.";
+  $("upd").classList.add("on");
+ } catch (e) {}
 }
-playIntro();
+$("updBtn").addEventListener("click", async () => {
+ if (!Updater || !newApk || updBusy) return;
+ updBusy = true; $("updBtn").disabled = true;
+ try {
+  const ok = (await Updater.canInstall()).allowed;
+  if (!ok) {
+   $("updSub").textContent = "Turn on \"Allow from this source\" for Zyovex Dashboard, come back, then tap Update again.";
+   await Updater.openInstallSettings();
+  } else {
+   $("updSub").textContent = "Downloading…";
+   const h = await Updater.addListener("progress", e => {$("updSub").textContent = `Downloading… ${e.percent}%`});
+   await Updater.downloadAndInstall({url: newApk});
+   h.remove();
+   $("updSub").textContent = "Tap Install on the screen Android shows.";
+  }
+ } catch (e) {$("updSub").textContent = "The download didn't finish. Check your internet and tap Update again."}
+ updBusy = false; $("updBtn").disabled = false;
+});
 
 // Start: saved copy first (instant, works offline), then the live file.
 (async () => {
@@ -225,6 +244,7 @@ playIntro();
  data = cached && (!bundled || !bundled.updated || (cached.updated && cached.updated >= bundled.updated)) ? cached : (bundled || cached);
  if (data) {render(); setSync(false); $("syncTxt").textContent = "Updated " + fmt(data.updated) + " · checking…"}
  await refresh(false);
+ checkUpdate();
  if (!data) $("syncTxt").textContent = "Couldn't load the status. Check your internet and tap Refresh.";
 })();
 })();

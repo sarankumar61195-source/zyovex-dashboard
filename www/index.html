@@ -34,6 +34,8 @@ header{position:relative;overflow:hidden;color:#fff;padding:calc(16px + env(safe
 .sync .dt{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 4px rgb(185 242 90/.18)}
 .sync.off .dt{background:#f5b94a;box-shadow:0 0 0 4px rgb(245 185 74/.2)}
 .ptr{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-70px);z-index:20;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:8px 14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgb(0 0 0/.25);transition:transform .2s;pointer-events:none}
+.upd{display:none;margin-top:12px;background:rgb(255 255 255/.1);border:1px solid rgb(185 242 90/.5);border-radius:16px;padding:12px 14px;align-items:center;justify-content:space-between;gap:12px;color:#fff;font-size:15px}
+.upd.on{display:flex}.upd p{margin:0}.upd small{display:block;color:var(--lime);font-size:13px}
 .hero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:center;margin-top:18px}
 .big{width:min(270px,70vw);margin:0 auto;filter:drop-shadow(0 10px 40px rgb(185 242 90/.25))}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -90,9 +92,6 @@ main{padding:24px 0 calc(30px + env(safe-area-inset-bottom))}
 .ctrack i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--c2),var(--c1));border-radius:10px;transition:width .9s}
 .crow b{text-align:end}
 .legend{font-size:13px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:6px}
-.intro{position:fixed;inset:0;z-index:50;background:#062a24;display:none;place-items:center;transition:opacity .4s}
-.intro.on{display:grid}.intro.out{opacity:0}
-.intro video,.intro img{max-width:min(80vw,520px);max-height:60vh}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
 .liq{display:block;width:100%;height:auto}
 .liq .lv{transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
@@ -108,8 +107,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:0 0 calc(24px +
 </style>
 </head>
 <body>
-<!-- Intro slot: shows the Zyovex logo animation at start once it is chosen (see INTRO in app.js). Off for now. -->
-<div class="intro" id="intro" aria-hidden="true"></div>
+<script src="intro/intro.js"></script>
 <div class="ptr" id="ptr" aria-hidden="true">Pull to refresh</div>
 <header>
  <div class="wrap">
@@ -121,6 +119,7 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:0 0 calc(24px +
    <button class="btn" id="refBtn" type="button" aria-label="Refresh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="lbl">Refresh</span></button>
   </div>
   <div class="sync" id="sync" role="status"><span class="dt"></span><span id="syncTxt">Loading…</span></div>
+  <div class="upd" id="upd" role="status"><p id="updTxt">A new version is ready.<small id="updSub">Tap Update to install it.</small></p><button class="btn" id="updBtn" type="button">Update</button></div>
   <div class="hero">
    <div class="big" id="bigLiq"></div>
    <div>
