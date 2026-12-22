@@ -1,0 +1,43 @@
+# Builds the Android app (APK) on GitHub's free machines and puts it on the Releases page.
+# Changes to status.json alone don't rebuild the app: the app reads that file live.
+name: Build Zyovex Dashboard app
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['status.json', 'README.md', 'UPDATING.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Put the current status inside the app, for the very first open with no internet
+        run: cp status.json www/status.json
+      - name: Make the Android project
+        run: |
+          [ -d android ] || npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#062a24' --iconBackgroundColorDark '#062a24' --splashBackgroundColor '#062a24' --splashBackgroundColorDark '#062a24'
+          npx cap sync android
+      - name: Use the same signing key every time, so new builds install over old ones
+        env: { SIGNING_KEY: '${{ secrets.ANDROID_TEST_KEYSTORE_B64 }}' }
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$SIGNING_KEY" ]; then echo "$SIGNING_KEY" | base64 -d > ~/.android/debug.keystore; else echo "No signing key secret set; using a one-off key."; fi
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Zyovex-Dashboard.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Zyovex Dashboard build ${{ github.run_number }}
+          make_latest: true
+          body: "Open this page on your Android phone, download Zyovex-Dashboard.apk and open it to install."
+          files: Zyovex-Dashboard.apk

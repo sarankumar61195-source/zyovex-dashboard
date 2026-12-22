@@ -1,0 +1,2 @@
+Inter font files (inter-latin-*.woff2) by Rasmus Andersson and The Inter Project Authors,
+licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

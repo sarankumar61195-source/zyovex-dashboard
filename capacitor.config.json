@@ -1,0 +1,10 @@
+{
+  "appId": "com.zyovex.dashboard",
+  "appName": "Zyovex Dashboard",
+  "webDir": "www",
+  "backgroundColor": "#062a24",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 700, "backgroundColor": "#062a24", "showSpinner": false, "androidScaleType": "CENTER_INSIDE" }
+  }
+}

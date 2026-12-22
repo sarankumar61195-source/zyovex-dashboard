@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "updated": "2026-12-22T20:43:00Z",
+  "note": "Every % is an estimate.",
+  "projects": [
+    {"id":"scam","name":"Scam protection app","stage":"Plan","pct":35,"who":"you","status":"Blueprint, skeleton code, and privacy policy and terms drafts are ready. The full build hasn't started.","next":"Approve the 12 build choices and decide the app name and domain.","link":"https://claude.ai/artifact/SUrUbrN6TtYRDKVcmzeMiU","theme":"scam"},
+    {"id":"pbp","name":"Pause before pay voice warning","stage":"Test","pct":75,"who":"you","status":"Built. Speaks a voice warning in 20 languages before a payment.","next":"Test it on a real phone.","link":"https://claude.ai/artifact/SbKQRGAgWhUF65HHqMtyFh","theme":"pay"},
+    {"id":"python","name":"Python study plan + PC setup","stage":"Plan","pct":10,"who":"you","status":"30-day study plan is ready. Day 1 hasn't started.","next":"Install Python and VS Code on your PC and start Day 1.","link":"https://claude.ai/artifact/QEyfxNV2xzrh8L91vLfLFs","theme":"python"},
+    {"id":"publish","name":"App store publish plan","stage":"Plan","pct":20,"who":"you","status":"Company launch checklist is ready. Web and Google Play first, then Microsoft, Apple last.","next":"Apply for a free D-U-N-S number.","link":"https://claude.ai/artifact/Khm3wpRkdmZ7PKUBzKKDH6","theme":"store"},
+    {"id":"revela","name":"Revela logo animation app","stage":"Test","pct":80,"who":"you","status":"Build 3 is ready: Android APK and PC Setup 1.1.0. Not tried on a real phone yet.","next":"Install it on your phone and PC and test it.","link":"https://claude.ai/artifact/PcKP8emkFgjYHnYrA7Yfhj","theme":"revela"},
+    {"id":"zyovex","name":"Zyovex call assistant","stage":"Build","pct":60,"who":"you","status":"Code is ready on GitHub and the setup page is ready. Cloudflare account sign-up got stuck at the verify step.","next":"Open free Cloudflare and ElevenLabs accounts and deploy.","link":"https://claude.ai/artifact/Hvep3CqBWRke5KromM2GTG","theme":"call"},
+    {"id":"aivideo","name":"AI video making app","stage":"Plan","pct":15,"who":"hold","status":"Plan is ready: free-first, all languages, premium quality. Build is on hold.","next":"Say when to start the build.","link":"https://claude.ai/artifact/M5fgcEVFhBTQTCGTcVoZU5","theme":"video"},
+    {"id":"colours","name":"Colour palettes","stage":"Test","pct":85,"who":"you","status":"18 palettes saved. They still need matching to your reels' colours.","next":"Send 2 or 3 screenshots from the reels you like.","link":"https://claude.ai/artifact/6BA2xpo7sAb4reFv84HUyz","theme":"colour"},
+    {"id":"talk","name":"Talk American app","stage":"Plan","pct":10,"who":"you","status":"Blueprint read; features and risks explained. Build hasn't started.","next":"Decide: only for you and your team, or public on Play Store.","link":"","theme":"talk"},
+    {"id":"content","name":"Content Studio app","stage":"Build","pct":65,"who":"claude","status":"Running on your PC: news videos with the Vox-style face intro.","next":"Company and platform picker, and the 3 company points of view, are being built.","link":"","theme":"news"},
+    {"id":"insta","name":"Instagram news, finance, facts channels","stage":"Plan","pct":15,"who":"you","status":"Plan is ready: news first, then finance, then entertainment. Company name shortlist exists.","next":"Pick the 3 company names and start the accounts.","link":"","theme":"insta"}
+  ]
+}
