@@ -90,6 +90,9 @@ main{padding:24px 0 calc(30px + env(safe-area-inset-bottom))}
 .ctrack i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--c2),var(--c1));border-radius:10px;transition:width .9s}
 .crow b{text-align:end}
 .legend{font-size:13px;color:var(--mut);margin-top:6px;display:flex;align-items:center;gap:6px}
+.intro{position:fixed;inset:0;z-index:50;background:#062a24;display:none;place-items:center;transition:opacity .4s}
+.intro.on{display:grid}.intro.out{opacity:0}
+.intro video,.intro img{max-width:min(80vw,520px);max-height:60vh}
 footer{color:var(--mut);font-size:13px;text-align:center;padding:0 0 calc(24px + env(safe-area-inset-bottom))}
 .liq{display:block;width:100%;height:auto}
 .liq .lv{transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
@@ -105,6 +108,8 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:0 0 calc(24px +
 </style>
 </head>
 <body>
+<!-- Intro slot: shows the Zyovex logo animation at start once it is chosen (see INTRO in app.js). Off for now. -->
+<div class="intro" id="intro" aria-hidden="true"></div>
 <div class="ptr" id="ptr" aria-hidden="true">Pull to refresh</div>
 <header>
  <div class="wrap">

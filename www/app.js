@@ -198,6 +198,27 @@ document.addEventListener("visibilitychange", () => {
 // Status bar colour on Android
 try {const SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar; if (SB) {SB.setBackgroundColor({color:"#062a24"}).catch(() => {}); SB.setStyle({style:"DARK"}).catch(() => {})}} catch (e) {}
 
+
+// Intro slot. Turn on when the Zyovex logo animation is ready: put the file in www/intro/ and set enabled and src.
+// Plays once at start, then fades into the dashboard. No logo is used until Charan approves one.
+const INTRO = {enabled: false, src: "intro/zyovex-intro.mp4", maxMs: 4000};
+function playIntro() {
+ const box = $("intro");
+ if (!INTRO.enabled || !box) return;
+ box.classList.add("on");
+ const done = () => {box.classList.add("out"); setTimeout(() => box.remove(), 450)};
+ if (/\.(mp4|webm)$/i.test(INTRO.src)) {
+  const v = document.createElement("video");
+  Object.assign(v, {src: INTRO.src, muted: true, autoplay: true, playsInline: true});
+  v.addEventListener("ended", done); v.addEventListener("error", done);
+  box.appendChild(v);
+ } else {
+  const i = document.createElement("img"); i.src = INTRO.src; i.alt = ""; i.onerror = done; box.appendChild(i);
+ }
+ setTimeout(done, INTRO.maxMs);
+}
+playIntro();
+
 // Start: saved copy first (instant, works offline), then the live file.
 (async () => {
  const cached = readCache(), bundled = await readBundled();
